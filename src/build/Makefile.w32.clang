@@ -1,0 +1,41 @@
+#
+# Win32 build (Clang + LLD + MinGW sysroot)
+#
+
+SDL = /usr/local/i686-w64-mingw32/bin/sdl2-config
+
+CXX = clang++
+TARGET_ARCH = --target=i686-w64-windows-gnu
+LDFLAGS_CLANG = $(TARGET_ARCH) -fuse-ld=lld -pthread
+
+CXXFLAGS = $(TARGET_ARCH) -O2 -fomit-frame-pointer -Wall -Wno-int-to-pointer-cast -DGLEW_STATIC
+INCLUDES := -I./ext/imgui -I./ext/imgui/backends -I./ext/ImGuiFileDialog \
+            $(shell $(SDL) --cflags)
+
+LIBS := -static ./ext/glew/Win32/glew32s.lib -lopengl32 -lSDL2_image \
+        $(shell $(SDL) --static-libs)
+
+SRCS = ext/imgui/imgui.cpp ext/imgui/imgui_draw.cpp ext/imgui/imgui_tables.cpp ext/imgui/imgui_widgets.cpp \
+       ext/imgui/backends/imgui_impl_sdl2.cpp ext/imgui/backends/imgui_impl_opengl3.cpp \
+       ext/ImGuiFileDialog/ImGuiFileDialog.cpp \
+       main.cpp video.cpp ula.cpp z80.cpp memory.cpp board.cpp joystick.cpp keyboard.cpp mouse.cpp sound.cpp tape.cpp floppy.cpp disasm.cpp snapshot.cpp config.cpp ui.cpp
+OBJS = $(addsuffix .o, $(basename $(SRCS)))
+
+TARGET = ../emulator.exe
+
+$(TARGET): $(OBJS)
+	$(CXX) $(LDFLAGS_CLANG) -o $@ $^ $(LIBS)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c -o $@ $<
+
+release: $(TARGET)
+	if [ -f /usr/bin/upx ]; then \
+		/usr/bin/upx $(TARGET); \
+	fi
+
+clean:
+	rm -f $(TARGET) $(OBJS)
+
+clear:
+	rm -f $(OBJS)
