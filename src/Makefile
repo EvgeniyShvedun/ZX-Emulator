@@ -1,1 +1,1 @@
-build/Makefile.w32.clang
+build/Makefile.w64.clang
