@@ -886,7 +886,7 @@
 
 
 #define CPD \
-    f = flag_cpb[a * 0x100 + memory->read_byte(hl++)] | (f & CF);\
+    f = flag_cpb[a * 0x100 + memory->read_byte(hl--)] | (f & CF);\
     if (--bc)\
         f |= PF;\
     memptr--;\
